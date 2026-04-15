@@ -55,27 +55,34 @@ The solution architecture is composed of the following core components:
 ```
 
 ├── aws
-│   ├── production
-│   │   ├── environment.hcl
-│   │   └── us-east-1
-│   │       ├── bootstrap -- Files for pre deployment
-│   │       └── chatbot
-│   │           ├── api-gateway           -- APIGW Unit
-│   │           ├── bedrock-agent         -- Bedrock agent Unit
-│   │           ├── knowledge-base        -- Knowledge Bases for Bedrock Unit
-│   │           ├── lambda-bedrock-agents -- Lambda unit for call the agent 
-│   │           ├── s3-assets             -- S3 Unit for assets like lambda zips
-│   │           ├── s3-data               -- S3 Unit for kb source
-│   │           └── s3-vectors            -- S3 Unit for kb vector store
-│   └── root.hcl
+│   ├── production
+│   │   ├── environment.hcl
+│   │   └── us-east-1
+│   │       ├── bootstrap             -- Files for pre deployment
+│   │       ├── chatbot-security      -- [Security team] IAM roles and policies
+│   │       │   ├── iam-bedrock-agent     -- IAM role for Bedrock Agent
+│   │       │   ├── iam-knowledge-base    -- IAM role for Bedrock Knowledge Base
+│   │       │   └── iam-lambda            -- IAM role for Lambda function
+│   │       └── chatbot               -- [Infra team] Compute and data resources
+│   │           ├── api-gateway           -- APIGW Unit
+│   │           ├── bedrock-agent         -- Bedrock agent Unit
+│   │           ├── knowledge-base        -- Knowledge Bases for Bedrock Unit
+│   │           ├── lambda-bedrock-agents -- Lambda unit for call the agent
+│   │           ├── s3-assets             -- S3 Unit for assets like lambda zips
+│   │           ├── s3-data               -- S3 Unit for kb source
+│   │           └── s3-vectors            -- S3 Unit for kb vector store
+│   └── root.hcl
 ├── modules
-│   ├── api-gateway 
-│   ├── bedrock-agent
-│   ├── bedrock-knowledge-base
-│   ├── generic-lambda
-│   ├── s3-bucket
-│   ├── s3-vectors
-│   └── tf-backend
+│   ├── api-gateway
+│   ├── bedrock-agent
+│   ├── bedrock-knowledge-base
+│   ├── generic-lambda
+│   ├── iam-bedrock-agent
+│   ├── iam-bedrock-knowledge-base
+│   ├── iam-lambda-bedrock
+│   ├── s3-bucket
+│   ├── s3-vectors
+│   └── tf-backend
 ├── README.md
 └── requirements.txt
 ```
@@ -419,6 +426,19 @@ Security best practices implemented:
 - Server-side encryption for S3
 - No public S3 buckets
 - API access controlled via IAM or gateway configuration
+
+## Documentacion especifica de seguridad
+
+All IAM roles, trust policies, and permission scopes for this solution are documented and managed in a dedicated folder owned by the Security team:
+
+[aws/production/us-east-1/chatbot-security/README.md](aws/production/us-east-1/chatbot-security/README.md)
+
+That document covers:
+
+- IAM role definitions per service (Knowledge Base, Bedrock Agent, Lambda)
+- Trust policy conditions and scope
+- Permission boundaries and ARN construction strategy
+- Deployment instructions for the Security team
 
 ---
 

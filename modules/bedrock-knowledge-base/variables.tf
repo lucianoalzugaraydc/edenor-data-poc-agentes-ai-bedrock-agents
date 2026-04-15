@@ -8,6 +8,11 @@ variable "knowledge_base_name" {
   type        = string
 }
 
+variable "role_arn" {
+  description = "ARN of the IAM role for the Knowledge Base. Managed by chatbot-security/iam-knowledge-base."
+  type        = string
+}
+
 variable "knowledge_base_description" {
   description = "Description of the knowledge base."
   type        = string

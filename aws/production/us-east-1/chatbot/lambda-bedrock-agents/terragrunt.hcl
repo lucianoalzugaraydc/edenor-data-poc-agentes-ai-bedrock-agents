@@ -7,6 +7,16 @@ terraform {
   source = "../../../../../modules/generic-lambda"
 }
 
+dependency "iam_lambda" {
+  config_path = "../../chatbot-security/iam-lambda"
+
+  mock_outputs = {
+    role_arn = "arn:aws:iam::000000000000:role/mock-lambda-role"
+  }
+
+  mock_outputs_allowed_terraform_commands = ["validate", "plan", "init"]
+}
+
 dependency "knowledge_base" {
   config_path = "../knowledge-base"
 
@@ -40,8 +50,11 @@ inputs = {
   function_name = "${include.root.locals.name_prefix}-bedrock-agents-integration"
 
   handler = "index.lambda_handler"
-  runtime  = "python3.12"
-  timeout  = 120
+  runtime = "python3.12"
+  timeout = 120
+
+  # IAM role provisioned by security team via chatbot-security/iam-lambda
+  role_arn = dependency.iam_lambda.outputs.role_arn
 
   package_from_local = true
   src_dir            = "${get_terragrunt_dir()}/src"
@@ -49,10 +62,9 @@ inputs = {
   artifact_bucket = dependency.s3_assets.outputs.bucket_id
   artifact_key    = "chatbot/lambda-bedrock-agents/lambda_artifact.zip"
 
-
   environment_variables = {
-    BEDROCK_AGENT_ID       = dependency.bedrock_agent.outputs.agent_id,
-    BEDROCK_AGENT_ALIAS_ID = dependency.bedrock_agent.outputs.agent_alias_id,
+    BEDROCK_AGENT_ID       = dependency.bedrock_agent.outputs.agent_id
+    BEDROCK_AGENT_ALIAS_ID = dependency.bedrock_agent.outputs.agent_alias_id
 
     S3_LOG_BUCKET    = dependency.s3_assets.outputs.bucket_id
     S3_LOG_PREFIX    = "logs/lambda-bedrock-agents/"
@@ -60,54 +72,4 @@ inputs = {
   }
 
   tags = include.root.locals.tags
-
-  inline_policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      # Bedrock KB retrieve
-      {
-        Effect = "Allow"
-        Action = [
-          "bedrock:Retrieve",
-          "bedrock:RetrieveAndGenerate"
-        ]
-        Resource = [
-          "arn:aws:bedrock:${include.root.locals.region}:${include.root.locals.account_id}:knowledge-base/${dependency.knowledge_base.outputs.knowledge_base_id}"
-        ]
-      },
-
-      # Foundation models invoke
-      {
-        Effect = "Allow"
-        Action = [
-          "bedrock:InvokeModel",
-          "bedrock:InvokeModelWithResponseStream"
-        ]
-        Resource = [
-          "arn:aws:bedrock:${include.root.locals.region}::foundation-model/*"
-        ]
-      },
-
-      # ✅ Logs to S3 
-     {
-        Effect = "Allow"
-        Action = [
-          "s3:PutObject",
-          "s3:PutObjectAcl"
-        ]
-        Resource = [
-          "${dependency.s3_assets.outputs.bucket_arn}/logs/lambda-bedrock-agents/*"
-        ]
-      },
-      {
-        Effect = "Allow"
-        Action = [
-          "s3:GetBucketLocation"
-        ]
-        Resource = [
-          dependency.s3_assets.outputs.bucket_arn
-        ]
-      },
-    ]
-  })
 }

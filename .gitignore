@@ -1,2 +1,3 @@
 **/generated.provider.tf
 **/.terragrunt-cache/
+.claude

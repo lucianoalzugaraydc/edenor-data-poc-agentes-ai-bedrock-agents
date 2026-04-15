@@ -43,6 +43,18 @@ variable "cors_max_age" {
   default     = 300
 }
 
+variable "authorizer_lambda_invoke_arn" {
+  description = "Invoke ARN of the Lambda authorizer function. When set, the route requires a valid Authorization header."
+  type        = string
+  default     = null
+}
+
+variable "authorizer_lambda_function_name" {
+  description = "Function name of the Lambda authorizer (for the Lambda permission resource). Must be set when authorizer_lambda_invoke_arn is set."
+  type        = string
+  default     = null
+}
+
 variable "tags" {
   description = "Tags to apply to resources"
   type        = map(string)

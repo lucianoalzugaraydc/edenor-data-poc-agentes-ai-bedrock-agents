@@ -13,11 +13,6 @@ output "agent_version" {
   value       = aws_bedrockagent_agent.this.agent_version
 }
 
-output "agent_role_arn" {
-  description = "IAM role ARN used by the agent"
-  value       = aws_iam_role.agent.arn
-}
-
 output "agent_alias_id" {
   description = "Bedrock Agent Alias ID"
   value       = aws_bedrockagent_agent_alias.this.agent_alias_id

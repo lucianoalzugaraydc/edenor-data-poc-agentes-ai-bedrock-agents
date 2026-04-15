@@ -3,6 +3,11 @@ variable "agent_name" {
   type        = string
 }
 
+variable "role_arn" {
+  description = "ARN of the IAM execution role for the agent. Managed by chatbot-security/iam-bedrock-agent."
+  type        = string
+}
+
 variable "instruction" {
   description = "Agent instructions (what it should do/how to behave)."
   type        = string
@@ -24,12 +29,6 @@ variable "idle_session_ttl_in_seconds" {
 variable "foundation_model_id" {
   description = "Foundation model ID used by the agent for orchestration (e.g., anthropic.claude-v2)."
   type        = string
-}
-
-variable "inline_policy_json" {
-  description = "Optional extra inline policy JSON to attach to the agent role."
-  type        = string
-  default     = null
 }
 
 ############################

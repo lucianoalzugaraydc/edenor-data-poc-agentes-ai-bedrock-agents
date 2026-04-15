@@ -3,6 +3,11 @@ variable "function_name" {
   type        = string
 }
 
+variable "role_arn" {
+  description = "ARN of the IAM execution role for the Lambda function. Managed by chatbot-security/iam-lambda."
+  type        = string
+}
+
 variable "handler" {
   description = "Lambda function handler"
   type        = string
@@ -48,18 +53,6 @@ variable "timeout" {
   description = "Lambda function timeout in seconds"
   type        = number
   default     = 60
-}
-
-variable "additional_policy_arns" {
-  description = "List of additional IAM policy ARNs to attach to the Lambda role"
-  type        = list(string)
-  default     = []
-}
-
-variable "inline_policy" {
-  description = "Inline IAM policy document (JSON) for custom permissions"
-  type        = string
-  default     = null
 }
 
 variable "package_from_local" {
